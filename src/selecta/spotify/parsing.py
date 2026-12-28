@@ -1,9 +1,11 @@
 import logging
 from collections.abc import Iterable, Mapping
 
-from muziek_package.models import Artist, Playlist, ProviderRef, Track
-from muziek_package.spotify.response_models import (
+from selecta.models import Artist, Device, PlaybackState, Playlist, ProviderRef, Track
+from selecta.spotify.response_models import (
     PROVIDER_NAME,
+    SpotifyDevice,
+    SpotifyPlayback,
     SpotifyPlaylist,
     SpotifyPlaylistEntry,
     SpotifyTrack,
@@ -36,7 +38,30 @@ def tracks_from_playlist_entries(entry_dicts: Iterable[Mapping[str, object] | No
     return tracks
 
 
+def devices_from_spotify_dict(devices_dict: Mapping[str, list[Mapping[str, object]]]) -> list[Device]:
+    """Skips the devices Spotify won't let the API control."""
+    spotify_devices = [SpotifyDevice.model_validate(device_dict) for device_dict in devices_dict["devices"]]
+    return [device for spotify_device in spotify_devices if (device := _spotify_device_to_device(spotify_device))]
+
+
+def playback_state_from_spotify_dict(playback_dict: Mapping[str, object]) -> PlaybackState:
+    playback = SpotifyPlayback.model_validate(playback_dict)
+    return PlaybackState(
+        is_playing=playback.is_playing,
+        device=_spotify_device_to_device(playback.device) if playback.device else None,
+        track=_spotify_track_to_track(playback.item) if playback.item and playback.item.is_playable_track else None,
+        progress_ms=playback.progress_ms,
+    )
+
+
+def _spotify_device_to_device(spotify_device: SpotifyDevice) -> Device | None:
+    if spotify_device.id is None:
+        return None
+    return Device(id=spotify_device.id, name=spotify_device.name, is_active=spotify_device.is_active)
+
+
 def _spotify_track_to_track(spotify_track: SpotifyTrack) -> Track:
+    images = spotify_track.album.images if spotify_track.album else []
     return Track(
         ref=_make_ref(spotify_track.uri),
         name=spotify_track.name,
@@ -45,6 +70,8 @@ def _spotify_track_to_track(spotify_track: SpotifyTrack) -> Track:
         ),
         isrc=spotify_track.external_ids.get(ISRC_KEY),
         duration_ms=spotify_track.duration_ms,
+        album=spotify_track.album.name if spotify_track.album else None,
+        image_url=max(images, key=lambda image: image.width or 0).url if images else None,
     )
 
 

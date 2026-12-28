@@ -3,8 +3,8 @@ from pytest_assume.plugin import assume
 from requests import ConnectionError as RequestsConnectionError
 from spotipy import SpotifyException, SpotifyOauthError
 
-from muziek_package.exceptions import NotAuthorizedError, ProviderError, QuotaExceededError, RateLimitedError
-from muziek_package.spotify.errors import call_spotify, spotify_exception_to_provider_error
+from selecta.exceptions import NotAuthorizedError, ProviderError, QuotaExceededError, RateLimitedError
+from selecta.spotify.errors import call_spotify, spotify_exception_to_provider_error
 
 
 def make_spotify_exception(

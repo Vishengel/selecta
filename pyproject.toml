@@ -1,5 +1,5 @@
 [project]
-name = "muziek-package"
+name = "selecta"
 version = "0.1.0"
 description = "One interface for several music services, with an adapter per service"
 readme = "README.md"

@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping
 from requests import RequestException
 from spotipy import SpotifyException, SpotifyOauthError
 
-from muziek_package.exceptions import NotAuthorizedError, ProviderError, QuotaExceededError, RateLimitedError
+from selecta.exceptions import NotAuthorizedError, ProviderError, QuotaExceededError, RateLimitedError
 
 logger = logging.getLogger(__name__)
 

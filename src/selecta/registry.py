@@ -1,10 +1,10 @@
 import importlib
 from dataclasses import dataclass
 
-from muziek_package.exceptions import ProviderNotInstalledError, UnknownProviderError
-from muziek_package.provider_protocol import MusicProvider
+from selecta.exceptions import ProviderNotInstalledError, UnknownProviderError
+from selecta.provider_protocol import MusicProvider
 
-DISTRIBUTION_NAME: str = "muziek-package"
+DISTRIBUTION_NAME: str = "selecta"
 
 
 @dataclass(frozen=True)
@@ -15,8 +15,8 @@ class _OptionalProvider:
 
 # Adapters that ship with the package but need an optional extra; imported on first use
 OPTIONAL_PROVIDERS: dict[str, _OptionalProvider] = {
-    "spotify": _OptionalProvider(module="muziek_package.spotify", extra="spotify"),
-    "lastfm": _OptionalProvider(module="muziek_package.lastfm", extra="lastfm"),
+    "spotify": _OptionalProvider(module="selecta.spotify", extra="spotify"),
+    "lastfm": _OptionalProvider(module="selecta.lastfm", extra="lastfm"),
 }
 
 _provider_classes: dict[str, type[MusicProvider]] = {}

@@ -1,7 +1,7 @@
 import pytest
 from pytest_assume.plugin import assume
 
-from muziek_package.models import ProviderRef
+from selecta.models import ProviderRef
 from tests.conftest import make_track
 
 

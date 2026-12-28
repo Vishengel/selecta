@@ -1,8 +1,8 @@
 import pytest
 from pytest_assume.plugin import assume
 
-from muziek_package.models import ProviderRef
-from muziek_package.spotify.parsing import (
+from selecta.models import ProviderRef
+from selecta.spotify.parsing import (
     playlist_from_spotify_dict,
     track_from_spotify_dict,
     tracks_from_playlist_entries,

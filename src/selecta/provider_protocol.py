@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from muziek_package.models import Capability, Playlist, ProviderRef, Track
+from selecta.models import Capability, Playlist, ProviderRef, Track
 
 
 class MusicProvider(Protocol):

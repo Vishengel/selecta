@@ -1,10 +1,10 @@
 import pytest
 from pytest_assume.plugin import assume
 
-from muziek_package import registry
-from muziek_package.exceptions import NotSupportedError, ProviderNotInstalledError, UnknownProviderError
-from muziek_package.models import Capability, ProviderRef
-from muziek_package.registry import get_provider, get_registered_provider_names, register_provider
+from selecta import registry
+from selecta.exceptions import NotSupportedError, ProviderNotInstalledError, UnknownProviderError
+from selecta.models import Capability, ProviderRef
+from selecta.registry import get_provider, get_registered_provider_names, register_provider
 from tests.conftest import FAKE_PROVIDER_NAME, FakeProvider
 
 pytestmark = pytest.mark.usefixtures("clean_registry")
@@ -42,15 +42,15 @@ def test_get_provider_unknown_name_lists_known_providers() -> None:
 
 
 def test_get_provider_without_installed_extra_explains_how_to_install(monkeypatch: pytest.MonkeyPatch) -> None:
-    missing_provider = registry._OptionalProvider(module="muziek_package._not_installed", extra="tidal")
+    missing_provider = registry._OptionalProvider(module="selecta._not_installed", extra="tidal")
     monkeypatch.setitem(registry.OPTIONAL_PROVIDERS, "tidal", missing_provider)
 
-    with pytest.raises(ProviderNotInstalledError, match=r"muziek-package\[tidal\]"):
+    with pytest.raises(ProviderNotInstalledError, match=r"selecta\[tidal\]"):
         get_provider("tidal")
 
 
 def test_optional_provider_module_that_does_not_register_fails_loudly(monkeypatch: pytest.MonkeyPatch) -> None:
-    silent_provider = registry._OptionalProvider(module="muziek_package.models", extra="tidal")
+    silent_provider = registry._OptionalProvider(module="selecta.models", extra="tidal")
     monkeypatch.setitem(registry.OPTIONAL_PROVIDERS, "tidal", silent_provider)
 
     with pytest.raises(UnknownProviderError, match="did not register"):

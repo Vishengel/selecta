@@ -7,8 +7,8 @@ from pytest_assume.plugin import assume
 from requests import ConnectionError as RequestsConnectionError
 from spotipy import SpotifyOAuth, SpotifyOauthError
 
-from muziek_package.exceptions import ProviderError
-from muziek_package.spotify.auth import SpotifyAppConfig, get_token_path, is_logged_in, make_oauth
+from selecta.exceptions import ProviderError
+from selecta.spotify.auth import SpotifyAppConfig, get_token_path, is_logged_in, make_oauth
 
 SCOPE: list[str] = ["user-top-read", "playlist-read-private"]
 APP_CONFIG: SpotifyAppConfig = SpotifyAppConfig(

@@ -1,4 +1,4 @@
-from muziek_package.models import Capability
+from selecta.models import Capability
 
 
 class ProviderError(Exception):

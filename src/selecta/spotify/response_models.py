@@ -13,12 +13,23 @@ class SpotifyArtist(_SpotifyModel):
     name: str
 
 
+class SpotifyImage(_SpotifyModel):
+    url: str
+    width: int | None = None
+
+
+class SpotifyAlbum(_SpotifyModel):
+    name: str | None = None
+    images: list[SpotifyImage] = []
+
+
 class SpotifyTrack(_SpotifyModel):
     uri: str
     name: str
     type: str = TRACK_TYPE  # Playlist entries can also be podcast episodes
     is_local: bool = False
     artists: list[SpotifyArtist] = []
+    album: SpotifyAlbum | None = None
     duration_ms: int | None = None
     external_ids: dict[str, str] = {}
 
@@ -41,3 +52,16 @@ class SpotifyPlaylist(_SpotifyModel):
     name: str
     # Spotify renamed a playlist's "tracks" to "items" in February 2026; accept both
     items: SpotifyItemsSummary | None = Field(default=None, validation_alias=AliasChoices("items", "tracks"))
+
+
+class SpotifyDevice(_SpotifyModel):
+    id: str | None = None  # None for a device that can't be controlled through the API
+    name: str
+    is_active: bool = False
+
+
+class SpotifyPlayback(_SpotifyModel):
+    is_playing: bool = False
+    progress_ms: int | None = None
+    device: SpotifyDevice | None = None
+    item: SpotifyTrack | None = None

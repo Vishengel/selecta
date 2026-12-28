@@ -3,10 +3,10 @@ from typing import override
 
 import pytest
 
-from muziek_package import registry
-from muziek_package.exceptions import NotSupportedError
-from muziek_package.models import Artist, Capability, Playlist, ProviderRef, Track
-from muziek_package.provider_protocol import MusicProvider
+from selecta import registry
+from selecta.exceptions import NotSupportedError
+from selecta.models import Artist, Capability, Playlist, ProviderRef, Track
+from selecta.provider_protocol import MusicProvider
 
 FAKE_PROVIDER_NAME: str = "fake"
 

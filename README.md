@@ -1,13 +1,40 @@
-# muziek-package (werknaam)
+# selecta
 
-Eén Python-interface voor meerdere muziekdiensten (Spotify, Last.fm, later Tidal), met per dienst een adapter
-als optionele extra. De kern hangt van geen enkele dienst af.
+One Python interface for several music services, with an adapter per service. Named after the selecta, who picks the
+records at a sound system.
+
+| | Spotify | Last.fm | Tidal |
+|---|---|---|---|
+| Search, your top tracks, your playlists | yes | planned | planned |
+| Playing music on your devices | yes, with Premium | no | no |
+
+The core depends on no service. Each adapter is an extra:
 
 ```bash
-uv sync                      # alleen de kern + dev-tools
-uv sync --extra spotify      # met de Spotify-adapter
+uv add "selecta[spotify] @ git+https://github.com/Vishengel/selecta"
+```
+
+```python
+from pathlib import Path
+
+from selecta.spotify import SpotifyAppConfig, SpotifyClient, SpotifyPlayer, SpotifyProvider, make_oauth
+
+oauth = make_oauth(SpotifyAppConfig(client_id, client_secret, redirect_uri), SpotifyPlayer.SCOPE, Path("token.json"))
+client = SpotifyClient(oauth)
+tracks = SpotifyProvider(client).search_tracks("dancing on my own", limit=5)
+SpotifyPlayer(client).add_to_queue(tracks[0].ref, device_id)
+```
+
+For Spotify it is a layer on top of [spotipy](https://github.com/spotipy-dev/spotipy), not a replacement. It adds:
+
+- the field names and limits of Spotify's API changes of 2026;
+- shared exceptions, e.g. `RateLimitedError` with the seconds to wait, instead of a call that hangs that long;
+- a login that never waits for input, so a server can use it.
+
+## Development
+
+```bash
+uv sync --all-extras
 uv run pytest
 uv run pre-commit install
 ```
-
-De volledige README (wat het package wel en niet is, tabel per provider) volgt.

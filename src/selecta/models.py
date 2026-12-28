@@ -43,6 +43,8 @@ class Track:
     artists: tuple[Artist, ...]
     isrc: str | None = None
     duration_ms: int | None = None
+    album: str | None = None
+    image_url: str | None = None  # The cover of the album
 
     def is_same_recording(self, other: "Track") -> bool:
         if self.ref == other.ref:
@@ -55,3 +57,20 @@ class Playlist:
     ref: ProviderRef
     name: str
     n_tracks: int | None = None  # None when the service does not report a count
+
+
+@dataclass(frozen=True)
+class Device:
+    """A speaker, phone or computer the service can play on."""
+
+    id: str
+    name: str
+    is_active: bool = False
+
+
+@dataclass(frozen=True)
+class PlaybackState:
+    is_playing: bool
+    device: Device | None = None
+    track: Track | None = None  # None between songs, or for something that is not a song
+    progress_ms: int | None = None

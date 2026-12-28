@@ -1,4 +1,4 @@
-from muziek_package.exceptions import (
+from selecta.exceptions import (
     NotAuthorizedError,
     NotSupportedError,
     ProviderError,
@@ -7,16 +7,18 @@ from muziek_package.exceptions import (
     RateLimitedError,
     UnknownProviderError,
 )
-from muziek_package.models import Artist, Capability, Playlist, ProviderRef, Track
-from muziek_package.provider_protocol import MusicProvider
-from muziek_package.registry import get_provider, get_registered_provider_names, register_provider
+from selecta.models import Artist, Capability, Device, PlaybackState, Playlist, ProviderRef, Track
+from selecta.provider_protocol import MusicProvider
+from selecta.registry import get_provider, get_registered_provider_names, register_provider
 
 __all__ = [
     "Artist",
     "Capability",
+    "Device",
     "MusicProvider",
     "NotAuthorizedError",
     "NotSupportedError",
+    "PlaybackState",
     "Playlist",
     "ProviderError",
     "ProviderNotInstalledError",

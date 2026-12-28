@@ -5,8 +5,8 @@ from pathlib import Path
 
 from spotipy import CacheFileHandler, SpotifyOAuth
 
-from muziek_package.exceptions import NotAuthorizedError
-from muziek_package.spotify.errors import call_spotify
+from selecta.exceptions import NotAuthorizedError
+from selecta.spotify.errors import call_spotify
 
 logger = logging.getLogger(__name__)
 
