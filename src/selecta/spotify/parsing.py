@@ -44,6 +44,11 @@ def devices_from_spotify_dict(devices_dict: Mapping[str, list[Mapping[str, objec
     return [device for spotify_device in spotify_devices if (device := _spotify_device_to_device(spotify_device))]
 
 
+def upcoming_tracks_from_spotify_dict(queue_dict: Mapping[str, list[Mapping[str, object]]]) -> list[Track]:
+    spotify_tracks = [SpotifyTrack.model_validate(track_dict) for track_dict in queue_dict["queue"] if track_dict]
+    return [_spotify_track_to_track(track) for track in spotify_tracks if track.is_playable_track]
+
+
 def playback_state_from_spotify_dict(playback_dict: Mapping[str, object]) -> PlaybackState:
     playback = SpotifyPlayback.model_validate(playback_dict)
     return PlaybackState(

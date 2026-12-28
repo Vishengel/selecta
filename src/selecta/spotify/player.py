@@ -1,8 +1,12 @@
 from typing import ClassVar
 
-from selecta.models import Device, PlaybackState, ProviderRef
+from selecta.models import Device, PlaybackState, ProviderRef, Track
 from selecta.spotify.client import SpotifyClient
-from selecta.spotify.parsing import devices_from_spotify_dict, playback_state_from_spotify_dict
+from selecta.spotify.parsing import (
+    devices_from_spotify_dict,
+    playback_state_from_spotify_dict,
+    upcoming_tracks_from_spotify_dict,
+)
 
 
 class SpotifyPlayer:
@@ -23,9 +27,21 @@ class SpotifyPlayer:
         playback_dict = self.client.read(self.client.spotify.current_playback)
         return playback_state_from_spotify_dict(playback_dict) if playback_dict else None
 
-    def play_playlist(self, playlist: ProviderRef, device_id: str) -> None:
+    def fetch_upcoming_tracks(self) -> list[Track]:
+        """Fetch what Spotify plays after the current song: first the queue, then the rest of the playlist."""
+        return upcoming_tracks_from_spotify_dict(self.client.read_dict(self.client.spotify.queue))
+
+    def play_playlist(self, playlist: ProviderRef, device_id: str, position: int = 0) -> None:
+        """:param position: The song to start with, counted from 0."""
         spotify = self.client.spotify
-        self.client.write(lambda: spotify.start_playback(device_id=device_id, context_uri=playlist.native_id))
+        offset = {"position": position}
+        self.client.write(
+            lambda: spotify.start_playback(device_id=device_id, context_uri=playlist.native_id, offset=offset)
+        )
+
+    def transfer_playback(self, device_id: str) -> None:
+        """Go on playing on another device."""
+        self.client.write(lambda: self.client.spotify.transfer_playback(device_id, force_play=True))
 
     def play_tracks(self, tracks: list[ProviderRef], device_id: str) -> None:
         uris = [track.native_id for track in tracks]
@@ -46,3 +62,8 @@ class SpotifyPlayer:
 
     def set_shuffle(self, is_on: bool, device_id: str) -> None:
         self.client.write(lambda: self.client.spotify.shuffle(is_on, device_id=device_id))
+
+    def set_repeat_playlist(self, is_on: bool, device_id: str) -> None:
+        """Start the playlist again at its end, instead of going silent."""
+        repeat_state = "context" if is_on else "off"
+        self.client.write(lambda: self.client.spotify.repeat(repeat_state, device_id=device_id))

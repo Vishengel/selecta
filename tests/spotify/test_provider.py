@@ -101,3 +101,10 @@ def test_playback_state_reads_track_and_progress(client: SpotifyClient, spotify:
     assert state is not None
     assume(state.track is not None and state.track.ref == TRACK_REF)
     assume(state.progress_ms == 1000)
+
+
+def test_upcoming_tracks_leave_out_podcasts(client: SpotifyClient, spotify: MagicMock):
+    episode = {"type": "episode", "uri": "spotify:episode:5", "name": "Podcast"}
+    spotify.queue.return_value = {"currently_playing": None, "queue": [episode, TRACK_DICT]}
+
+    assert [track.ref for track in SpotifyPlayer(client).fetch_upcoming_tracks()] == [TRACK_REF]
