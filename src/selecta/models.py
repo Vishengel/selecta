@@ -57,6 +57,8 @@ class Playlist:
     ref: ProviderRef
     name: str
     n_tracks: int | None = None  # None when the service does not report a count
+    owner_name: str | None = None
+    is_own: bool | None = None  # Whether the user made it, not only follows it; None when unknown
 
 
 @dataclass(frozen=True)

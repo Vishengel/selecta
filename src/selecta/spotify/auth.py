@@ -6,7 +6,7 @@ from pathlib import Path
 from spotipy import CacheFileHandler, SpotifyOAuth
 
 from selecta.exceptions import NotAuthorizedError
-from selecta.spotify.errors import call_spotify
+from selecta.spotify.errors import call_spotify_safely_twice
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ def is_logged_in(oauth: SpotifyOAuth) -> bool:
     # validate_token rejects a token that lacks a requested scope and renews an expired one without any prompt
     token_info = oauth.cache_handler.get_cached_token()
     try:
-        return call_spotify(lambda: oauth.validate_token(token_info)) is not None
+        return call_spotify_safely_twice(lambda: oauth.validate_token(token_info)) is not None
     except NotAuthorizedError:
         logger.warning("Spotify refused to renew the token; the user needs to log in again")
         return False

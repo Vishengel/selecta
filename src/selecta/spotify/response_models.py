@@ -47,9 +47,15 @@ class SpotifyItemsSummary(_SpotifyModel):
     total: int | None = None
 
 
+class SpotifyPlaylistOwner(_SpotifyModel):
+    id: str | None = None
+    display_name: str | None = None
+
+
 class SpotifyPlaylist(_SpotifyModel):
     uri: str
     name: str
+    owner: SpotifyPlaylistOwner | None = None
     # Spotify renamed a playlist's "tracks" to "items" in February 2026; accept both
     items: SpotifyItemsSummary | None = Field(default=None, validation_alias=AliasChoices("items", "tracks"))
 

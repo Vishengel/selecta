@@ -16,12 +16,16 @@ logger = logging.getLogger(__name__)
 ISRC_KEY: str = "isrc"
 
 
-def playlist_from_spotify_dict(playlist_dict: Mapping[str, object]) -> Playlist:
+def playlist_from_spotify_dict(playlist_dict: Mapping[str, object], user_id: str | None = None) -> Playlist:
+    """:param user_id: Of the logged in user, to tell their own playlists from the ones they follow."""
     spotify_playlist = SpotifyPlaylist.model_validate(playlist_dict)
+    owner = spotify_playlist.owner
     return Playlist(
         ref=_make_ref(spotify_playlist.uri),
         name=spotify_playlist.name,
         n_tracks=spotify_playlist.items.total if spotify_playlist.items else None,
+        owner_name=owner.display_name if owner else None,
+        is_own=owner.id == user_id if owner and owner.id and user_id else None,
     )
 
 

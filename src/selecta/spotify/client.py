@@ -1,16 +1,12 @@
 from collections.abc import Callable
 from typing import ClassVar
 
-from requests import (
-    ConnectionError as RequestsConnectionError,
-    Session,
-    Timeout,
-)
+from requests import Session
 from spotipy import Spotify, SpotifyOAuth
 
 from selecta.exceptions import NotAuthorizedError, ProviderError
 from selecta.spotify.auth import is_logged_in
-from selecta.spotify.errors import call_spotify
+from selecta.spotify.errors import call_spotify, call_spotify_safely_twice
 
 
 class SpotifyClient:
@@ -30,16 +26,8 @@ class SpotifyClient:
 
     def read[ResultT](self, function: Callable[[], ResultT]) -> ResultT:
         """Call Spotify for something that is safe to ask twice."""
-
-        def call_twice_if_disconnected() -> ResultT:
-            try:
-                return function()
-            except (RequestsConnectionError, Timeout):
-                # Spotify drops connections that lay idle
-                return function()
-
         self._require_login()
-        return call_spotify(call_twice_if_disconnected)
+        return call_spotify_safely_twice(function)
 
     def read_dict(self, function: Callable[[], dict | None]) -> dict:
         # spotipy returns None for an empty response body
@@ -54,7 +42,7 @@ class SpotifyClient:
 
     def fetch_access_token(self) -> str:
         self._require_login()
-        return call_spotify(lambda: self.oauth.get_access_token(as_dict=False))
+        return call_spotify_safely_twice(lambda: self.oauth.get_access_token(as_dict=False))
 
     def _require_login(self) -> None:
         # Without a token spotipy waits for a login typed into a terminal

@@ -51,10 +51,16 @@ class SpotifyProvider(MusicProvider):
 
     @override
     def fetch_user_playlists(self) -> list[Playlist]:
+        """
+        Fetch the user's own and followed playlists, in the order of the Spotify app.
+
+        Spotify leaves out the folders: https://developer.spotify.com/documentation/web-api/concepts/playlists
+        """
+        user_id = self.client.read_dict(self.client.spotify.current_user).get("id")
         playlist_dicts = self._fetch_all_items(
             lambda: self.client.spotify.current_user_playlists(limit=self.GET_ITEM_LIMIT)
         )
-        return [playlist_from_spotify_dict(playlist_dict) for playlist_dict in playlist_dicts if playlist_dict]
+        return [playlist_from_spotify_dict(playlist_dict, user_id) for playlist_dict in playlist_dicts if playlist_dict]
 
     @override
     def fetch_playlist_tracks(self, playlist: ProviderRef) -> list[Track]:

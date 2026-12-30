@@ -49,11 +49,31 @@ def test_search_asks_for_at_most_ten_tracks_and_reads_the_cover(client: SpotifyC
 
 def test_playlists_are_fetched_page_by_page(client: SpotifyClient, spotify: MagicMock):
     spotify.current_user_playlists.return_value = {"items": [{"uri": "a", "name": "A"}, None], "next": "url"}
+    spotify.current_user.return_value = {"id": "me"}
     spotify.next.return_value = {"items": [{"uri": "b", "name": "B"}], "next": None}
 
     playlists = SpotifyProvider(client).fetch_user_playlists()
 
     assert [playlist.name for playlist in playlists] == ["A", "B"]
+
+
+def test_playlists_tell_own_from_followed(client: SpotifyClient, spotify: MagicMock):
+    spotify.current_user.return_value = {"id": "me"}
+    owners = [{"id": "me", "display_name": "Me"}, {"id": "other", "display_name": "Other"}, None]
+    spotify.current_user_playlists.return_value = {
+        "items": [{"uri": f"uri{index}", "name": "A", "owner": owner} for index, owner in enumerate(owners)]
+    }
+
+    playlists = SpotifyProvider(client).fetch_user_playlists()
+
+    assume([playlist.is_own for playlist in playlists] == [True, False, None])
+    assume([playlist.owner_name for playlist in playlists] == ["Me", "Other", None])
+
+
+def test_renewing_the_token_tries_again_when_the_connection_dropped(client: SpotifyClient, oauth: MagicMock):
+    oauth.validate_token.side_effect = [RequestsConnectionError(), {"access_token": "new"}]
+
+    assert client.is_logged_in()
 
 
 def test_reading_tries_again_when_the_connection_dropped(client: SpotifyClient, spotify: MagicMock):

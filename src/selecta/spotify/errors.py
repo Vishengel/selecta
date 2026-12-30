@@ -1,7 +1,11 @@
 import logging
 from collections.abc import Callable, Mapping
 
-from requests import RequestException
+from requests import (
+    ConnectionError as RequestsConnectionError,
+    RequestException,
+    Timeout,
+)
 from spotipy import SpotifyException, SpotifyOauthError
 
 from selecta.exceptions import NotAuthorizedError, ProviderError, QuotaExceededError, RateLimitedError
@@ -31,6 +35,19 @@ def call_spotify[ResultT](function: Callable[[], ResultT]) -> ResultT:
     except RequestException as e:
         logger.warning("Could not reach Spotify: %r", e)
         raise ProviderError(f"Could not reach Spotify ({type(e).__name__})") from e
+
+
+def call_spotify_safely_twice[ResultT](function: Callable[[], ResultT]) -> ResultT:
+    """Like call_spotify, but tries once more after a dropped connection. Only for what may happen twice."""
+
+    def call_twice_if_disconnected() -> ResultT:
+        try:
+            return function()
+        except (RequestsConnectionError, Timeout):
+            # Spotify drops connections that lay idle
+            return function()
+
+    return call_spotify(call_twice_if_disconnected)
 
 
 def spotify_exception_to_provider_error(exception: SpotifyException) -> ProviderError:
